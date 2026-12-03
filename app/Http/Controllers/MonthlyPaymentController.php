@@ -594,7 +594,7 @@ class MonthlyPaymentController extends Controller
                 'id_chargeback_low' => null,
                 'chargeback_low' => null,
                 'dt_payday' => null,
-                'dt_chargeback' => Date('d/m/Y H:i:s'),
+                'dt_chargeback' => Date('Y/m/d H:i:s'),
                 'download_user' => null,
                 'chargeback_user' => Auth()->user()->name,
                 'id_monthly_payment' => $monthlyPayment->id,
@@ -605,7 +605,7 @@ class MonthlyPaymentController extends Controller
                 'id_lower_monthly_fees_origin' => $lowerMonthlyPayment->id,
                 'description' => null
             ]);
-            $lowerMonthlyFee->save;
+            $lowerMonthlyFee->save();
 
             //calculando saldo da mensalidade
             $balance = $monthlyPayment->balance_value + $lowerMonthlyPayment->amount_paid;
@@ -623,7 +623,7 @@ class MonthlyPaymentController extends Controller
                 $monthlyPayment->update_user = Auth::user()->name;
                 $monthlyPayment->save();
             }
-            if ($balance === $monthlyPayment->total_payable) {
+            if ($balance == $monthlyPayment->total_payable) {
                 $monthlyPayment->dt_payday = $request->dt_payday;
                 $monthlyPayment->amount_paid = $monthlyPayment->amount_paid - $lowerMonthlyPayment->amount_paid;
                 $monthlyPayment->balance_value = $balance;
@@ -635,7 +635,7 @@ class MonthlyPaymentController extends Controller
             return response()->json(['status' => 'Baixa estornada com sucesso!']);
             //return redirect()->route('monthly.lowerMonthlyFeeIndex', $monthlyPayment->id)->with('status', 'Baixa estornada com sucesso!');
         } catch (\Throwable $th) {
-            return response()->json(['error' => 'Ops, ocorreu um erro inesperado!']);
+            return response()->json(['error' => $th->getMessage(),'file' => $th->getFile(),'line' => $th->getLine()], 500);
         }
     }
 
@@ -708,61 +708,61 @@ class MonthlyPaymentController extends Controller
         //dd($tutions->toArray());
     }
 
+    //metodo para retornar os updates de multa.
+    // public function UpdateFineAmountReverse()
+    // {
 
-    public function UpdateFineAmountReverse()
-    {
+    //     try {
+    //         DB::beginTransaction();
 
-        try {
-            DB::beginTransaction();
+    //         $tutions = DB::table('contracts')
+    //             ->selectRaw(
+    //                 'monthly_payments.id as id_mensaly,
+    //                              monthly_payments.fine_value as fine_value,
+    //                              monthly_payments.balance_value as balance_value,
+    //                              monthly_payments.total_payable as total_payable,
+    //                              stores.type as type,
+    //                              monthly_payments.due_date as due_date'
+    //             )
+    //             ->rightJoin('monthly_payments', 'contracts.id', '=', 'monthly_payments.id_contract')
+    //             ->leftJoin('contract_stores', 'contracts.id', '=', 'contract_stores.id_contract')
+    //             ->leftJoin('stores', 'contract_stores.id_store', '=', 'stores.id')
+    //             ->leftJoin('pavements', 'stores.id_pavement', '=', 'pavements.id')
+    //             ->distinct()
+    //             ->where('monthly_payments.due_date', '<', now()->toDateString())
+    //             ->where('monthly_payments.id_monthly_status', '=', 'A')
+    //             ->where('monthly_payments.id_monthly_status', '<>', 'C')
+    //             ->where('monthly_payments.fine_value', '>', 0)
+    //             ->get();
 
-            $tutions = DB::table('contracts')
-                ->selectRaw(
-                    'monthly_payments.id as id_mensaly,
-                                 monthly_payments.fine_value as fine_value,
-                                 monthly_payments.balance_value as balance_value,
-                                 monthly_payments.total_payable as total_payable,
-                                 stores.type as type,
-                                 monthly_payments.due_date as due_date'
-                )
-                ->rightJoin('monthly_payments', 'contracts.id', '=', 'monthly_payments.id_contract')
-                ->leftJoin('contract_stores', 'contracts.id', '=', 'contract_stores.id_contract')
-                ->leftJoin('stores', 'contract_stores.id_store', '=', 'stores.id')
-                ->leftJoin('pavements', 'stores.id_pavement', '=', 'pavements.id')
-                ->distinct()
-                ->where('monthly_payments.due_date', '<', now()->toDateString())
-                ->where('monthly_payments.id_monthly_status', '=', 'A')
-                ->where('monthly_payments.id_monthly_status', '<>', 'C')
-                ->where('monthly_payments.fine_value', '>', 0)
-                ->get();
+    //         foreach ($tutions as $mensaly) {
+    //             if ($mensaly->type == 1 && $mensaly->fine_value > 0) {
+    //                 DB::table('monthly_payments')->where('id', '=', $mensaly->id_mensaly)
+    //                     ->update([
+    //                         'fine_value' => $mensaly->fine_value - $mensaly->fine_value,
+    //                         'total_payable' => $mensaly->total_payable - $mensaly->fine_value,
+    //                         'balance_value' => $mensaly->balance_value - $mensaly->fine_value
+    //                     ]);
+    //             }
+    //             if ($mensaly->type == 2 && $mensaly->fine_value > 0) {
+    //                 DB::table('monthly_payments')->where('id', '=', $mensaly->id_mensaly)
+    //                     ->update([
+    //                         'fine_value' => $mensaly->fine_value - $mensaly->fine_value,
+    //                         'total_payable' => $mensaly->total_payable - $mensaly->fine_value,
+    //                         'balance_value' => $mensaly->balance_value - $mensaly->fine_value
+    //                     ]);
+    //             }
 
-            foreach ($tutions as $mensaly) {
-                if ($mensaly->type == 1 && $mensaly->fine_value > 0) {
-                    DB::table('monthly_payments')->where('id', '=', $mensaly->id_mensaly)
-                        ->update([
-                            'fine_value' => $mensaly->fine_value - $mensaly->fine_value,
-                            'total_payable' => $mensaly->total_payable - $mensaly->fine_value,
-                            'balance_value' => $mensaly->balance_value - $mensaly->fine_value
-                        ]);
-                }
-                if ($mensaly->type == 2 && $mensaly->fine_value > 0) {
-                    DB::table('monthly_payments')->where('id', '=', $mensaly->id_mensaly)
-                        ->update([
-                            'fine_value' => $mensaly->fine_value - $mensaly->fine_value,
-                            'total_payable' => $mensaly->total_payable - $mensaly->fine_value,
-                            'balance_value' => $mensaly->balance_value - $mensaly->fine_value
-                        ]);
-                }
+    //             DB::commit();
+    //         }
 
-                DB::commit();
-            }
+    //         return redirect()->route('dashboard')->with('status', 'Multas geradas com sucesso!');
 
-            return redirect()->route('dashboard')->with('status', 'Multas geradas com sucesso!');
+    //     } catch (\Throwable $th) {
+    //         DB::rollBack();
+    //         return redirect()->route('dashboard')->with('error', $th->getMessage());
+    //     }
 
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            return redirect()->route('dashboard')->with('error', $th->getMessage());
-        }
-
-        //dd($tutions->toArray());
-    }
+    //     //dd($tutions->toArray());
+    // }
 }

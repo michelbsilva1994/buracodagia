@@ -146,8 +146,7 @@
                                 </div>
                                 <div class="d-grid gap-2 my-3">
                                     <button type="submit" class="btn btn-danger" id="btn-reverse-low-monthly">Estornar</button>
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
-                                        id="teste">Fechar</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
                                 </div>
                             </form>
                         </div>
@@ -366,7 +365,7 @@
                         $('#message-return').addClass('alert alert-success').show();
                         $('#message-return').fadeOut(5000);
                         setInterval(() => {
-                            $('#message.return').hide();
+                            $('#message-return').hide();
                         }, 5000);
                     }
                 }
@@ -389,6 +388,7 @@
                         $('#modal-reverse-low').modal('hide');
                         $('#message-return').addClass('alert alert-warning').show();
                         $('#message-return').fadeOut(5000);
+                        console.log(response);
                         setInterval(() => {
                             $('#message-return').hide();
                         }, 5000);
@@ -397,10 +397,15 @@
                         $('#modal-reverse-low').modal('hide');
                         $('#message-return').addClass('alert alert-success').show();
                         $('#message-return').fadeOut(5000);
+                        console.log(response);
                         setInterval(() => {
-                            $('#message.return').hide();
+                            $('#message-return').hide();
                         }, 5000);
                     }
+                },
+                error: function(xhr) {
+                console.log('Status:', xhr.status);
+                console.log('Erro:', xhr.responseJSON);
                 }
             });
         });
